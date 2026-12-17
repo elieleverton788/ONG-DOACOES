@@ -1,0 +1,45 @@
+<%- include('partials/header') %>
+<h1 class="h3 mb-3">Olá, <%= user.name %></h1>
+<div class="row g-3 mb-4">
+  <% [
+    ['Doações recebidas', stats.totalDonations, stats.donations30 + ' nos últimos 30 dias', 'primary'],
+    ['Unidades doadas', stats.unitsReceived, 'total acumulado', 'info'],
+    ['Itens em estoque', stats.stockUnits, stats.productsCount + ' produtos cadastrados', 'success'],
+    ['Famílias atendidas', stats.familiesServed, stats.activeFamilies + ' famílias ativas', 'warning'],
+  ].forEach((c) => { %>
+  <div class="col-sm-6 col-lg-3"><div class="card shadow-sm stat-card border-<%= c[3] %> border-top border-3 h-100"><div class="card-body">
+    <div class="text-muted small"><%= c[0] %></div><div class="display-6"><%= c[1] %></div><div class="text-muted small"><%= c[2] %></div>
+  </div></div></div>
+  <% }) %>
+</div>
+<div class="row g-3">
+  <div class="col-lg-4"><div class="card shadow-sm h-100"><div class="card-header">Entregas por status</div>
+    <ul class="list-group list-group-flush">
+      <% Object.entries(h.deliveryStatus).forEach(([k, v]) => { %>
+        <li class="list-group-item d-flex justify-content-between"><span class="badge bg-<%= v.cls %>"><%= v.label %></span><strong><%= stats.byStatus[k] %></strong></li>
+      <% }) %>
+    </ul></div></div>
+  <div class="col-lg-8"><div class="card shadow-sm h-100"><div class="card-header">Estoque baixo</div>
+    <% if (!lowStock.length) { %><div class="card-body text-muted">Nenhum produto abaixo do estoque mínimo.</div><% } else { %>
+    <table class="table table-sm mb-0"><thead><tr><th>Produto</th><th class="text-end">Atual</th><th class="text-end">Mínimo</th></tr></thead>
+      <tbody><% lowStock.forEach((p) => { %><tr><td><a href="/produtos/<%= p.id %>"><%= p.name %></a></td>
+        <td class="text-end text-danger"><%= p.stock %> <%= p.unit %></td><td class="text-end"><%= p.min_stock %></td></tr><% }) %></tbody></table>
+    <% } %></div></div>
+  <% if (can('donations.view')) { %>
+  <div class="col-lg-6"><div class="card shadow-sm h-100"><div class="card-header d-flex justify-content-between">Últimas doações <a href="/doacoes">ver todas</a></div>
+    <ul class="list-group list-group-flush">
+      <% if (!recentDonations.length) { %><li class="list-group-item text-muted">Sem registros.</li><% } %>
+      <% recentDonations.forEach((d) => { %><li class="list-group-item d-flex justify-content-between">
+        <a href="/doacoes/<%= d.id %>">#<%= d.id %> · <%= d.donor ? d.donor.name : 'Anônimo' %></a><span class="text-muted"><%= h.fmtDate(d.received_at) %></span></li><% }) %>
+    </ul></div></div>
+  <% } %>
+  <% if (can('deliveries.view')) { %>
+  <div class="col-lg-6"><div class="card shadow-sm h-100"><div class="card-header d-flex justify-content-between">Últimas entregas <a href="/entregas">ver todas</a></div>
+    <ul class="list-group list-group-flush">
+      <% if (!recentDeliveries.length) { %><li class="list-group-item text-muted">Sem registros.</li><% } %>
+      <% recentDeliveries.forEach((d) => { const s = h.deliveryStatus[d.status]; %><li class="list-group-item d-flex justify-content-between">
+        <a href="/entregas/<%= d.id %>">#<%= d.id %> · <%= d.family.responsible_name %></a><span class="badge bg-<%= s.cls %>"><%= s.label %></span></li><% }) %>
+    </ul></div></div>
+  <% } %>
+</div>
+<%- include('partials/footer') %>

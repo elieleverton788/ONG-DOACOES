@@ -1,0 +1,16 @@
+<%- include('../partials/header') %>
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0"><%= cfg.singular %> #<%= item.id %></h1>
+  <div>
+    <a class="btn btn-outline-secondary" href="/<%= cfg.path %>">Voltar</a>
+    <% if (can(cfg.permission + '.manage')) { %><a class="btn btn-primary" href="/<%= cfg.path %>/<%= item.id %>/editar">Editar</a><% } %>
+  </div>
+</div>
+<div class="card shadow-sm"><div class="card-body"><dl class="row mb-0">
+  <% cfg.fields.filter((f) => !f.noShow).forEach((f) => { %>
+    <dt class="col-sm-3"><%= f.label %></dt>
+    <dd class="col-sm-9"><%= h.display(f, item) %></dd>
+  <% }) %>
+  <dt class="col-sm-3">Cadastrado em</dt><dd class="col-sm-9"><%= h.fmtDateTime(item.createdAt) %></dd>
+</dl></div></div>
+<%- include('../partials/footer') %>

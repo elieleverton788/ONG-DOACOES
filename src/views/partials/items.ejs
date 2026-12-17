@@ -1,0 +1,21 @@
+<div id="items">
+  <% (rows.length ? rows : [{}]).forEach((r) => { %>
+  <div class="row g-2 mb-2 item-row">
+    <div class="col-md-8">
+      <select name="product_id" class="form-select" required>
+        <option value="">Selecione o produto...</option>
+        <% products.forEach((p) => { %>
+          <option value="<%= p.id %>" <%= String(r.product_id) === String(p.id) ? 'selected' : '' %>>
+            <%= p.name %> (<%= p.unit %><%= showStock ? ' · estoque: ' + p.stock : '' %>)
+          </option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="col-md-3">
+      <input type="number" name="quantity" min="1" step="1" class="form-control" placeholder="Quantidade" value="<%= r.quantity || '' %>" required>
+    </div>
+    <div class="col-md-1"><button type="button" class="btn btn-outline-danger w-100" data-remove-item title="Remover">&times;</button></div>
+  </div>
+  <% }) %>
+</div>
+<button type="button" class="btn btn-outline-secondary btn-sm" data-add-item>+ Adicionar item</button>

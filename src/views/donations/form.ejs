@@ -1,0 +1,25 @@
+<%- include('../partials/header') %>
+<h1 class="h3 mb-3">Registrar doação</h1>
+<div class="card shadow-sm"><div class="card-body">
+<form method="post" action="/doacoes">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <div class="row g-3 mb-3">
+    <div class="col-md-6"><label class="form-label">Doador</label>
+      <select name="donor_id" class="form-select">
+        <option value="">Anônimo / não informado</option>
+        <% donors.forEach((d) => { %><option value="<%= d.id %>" <%= String(values.donor_id) === String(d.id) ? 'selected' : '' %>><%= d.name %></option><% }) %>
+      </select></div>
+    <div class="col-md-6"><label class="form-label">Data de recebimento *</label>
+      <input type="date" name="received_at" class="form-control" value="<%= values.received_at || '' %>" required></div>
+    <div class="col-12"><label class="form-label">Observações</label>
+      <textarea name="notes" class="form-control" rows="2"><%= values.notes || '' %></textarea></div>
+  </div>
+  <h2 class="h5">Itens recebidos</h2>
+  <% if (!products.length) { %><div class="alert alert-warning">Cadastre produtos antes de registrar uma doação. <a href="/produtos/novo">Novo produto</a></div><% } %>
+  <%- include('../partials/items', { products, rows, showStock: false }) %>
+  <div class="mt-4 d-flex gap-2">
+    <button class="btn btn-primary">Registrar e atualizar estoque</button>
+    <a class="btn btn-outline-secondary" href="/doacoes">Cancelar</a>
+  </div>
+</form></div></div>
+<%- include('../partials/footer') %>

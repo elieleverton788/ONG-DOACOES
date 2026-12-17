@@ -1,0 +1,16 @@
+<%- include('../partials/header') %>
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Doação #<%= donation.id %></h1>
+  <a class="btn btn-outline-secondary" href="/doacoes">Voltar</a>
+</div>
+<div class="card shadow-sm mb-3"><div class="card-body"><dl class="row mb-0">
+  <dt class="col-sm-3">Data</dt><dd class="col-sm-9"><%= h.fmtDate(donation.received_at) %></dd>
+  <dt class="col-sm-3">Doador</dt><dd class="col-sm-9"><%= donation.donor ? donation.donor.name : 'Anônimo' %></dd>
+  <dt class="col-sm-3">Registrado por</dt><dd class="col-sm-9"><%= donation.registeredBy ? donation.registeredBy.name : '—' %></dd>
+  <dt class="col-sm-3">Observações</dt><dd class="col-sm-9"><%= donation.notes || '—' %></dd>
+</dl></div></div>
+<div class="card shadow-sm"><table class="table mb-0">
+  <thead class="table-light"><tr><th>Produto</th><th class="text-end">Quantidade</th></tr></thead>
+  <tbody><% donation.items.forEach((i) => { %><tr><td><%= i.product.name %></td><td class="text-end"><%= i.quantity %> <%= i.product.unit %></td></tr><% }) %></tbody>
+</table></div>
+<%- include('../partials/footer') %>

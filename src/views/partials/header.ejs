@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= locals.title ? locals.title + ' · ' : '' %>ONG Doações</title>
+  <link rel="stylesheet" href="/bootstrap/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body class="bg-light">
+<% if (user) {
+  const nav = [
+    ['/', 'Dashboard', null],
+    ['/doacoes', 'Doações', 'donations.view'],
+    ['/entregas', 'Entregas', 'deliveries.view'],
+    ['/produtos', 'Estoque', 'products.view'],
+    ['/familias', 'Famílias', 'families.view'],
+    ['/doadores', 'Doadores', 'donors.view'],
+    ['/categorias', 'Categorias', 'categories.view'],
+  ];
+  const admin = [
+    ['/usuarios', 'Usuários', 'users.view'],
+    ['/voluntarios', 'Voluntários', 'volunteers.view'],
+    ['/papeis', 'Papéis e permissões', 'roles.view'],
+  ].filter((i) => can(i[2]));
+  const isActive = (p) => (p === '/' ? currentPath === '/' : currentPath.startsWith(p));
+%>
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+  <div class="container">
+    <a class="navbar-brand" href="/">ONG Doações</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-label="Menu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="menu">
+      <ul class="navbar-nav me-auto">
+        <% nav.filter((i) => !i[2] || can(i[2])).forEach((i) => { %>
+          <li class="nav-item"><a class="nav-link <%= isActive(i[0]) ? 'active' : '' %>" href="<%= i[0] %>"><%= i[1] %></a></li>
+        <% }) %>
+        <% if (admin.length) { %>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">Administração</a>
+            <ul class="dropdown-menu">
+              <% admin.forEach((i) => { %><li><a class="dropdown-item" href="<%= i[0] %>"><%= i[1] %></a></li><% }) %>
+            </ul>
+          </li>
+        <% } %>
+      </ul>
+      <form method="post" action="/logout" class="d-flex align-items-center gap-2">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <span class="text-white-50 small"><%= user.name %> (<%= user.role.name %>)</span>
+        <button class="btn btn-outline-light btn-sm">Sair</button>
+      </form>
+    </div>
+  </div>
+</nav>
+<% } %>
+<main class="container py-4">
+<% if (flash) { %>
+  <div class="alert alert-<%= flash.type %> alert-dismissible fade show" role="alert">
+    <%= flash.msg %><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+  </div>
+<% } %>
+<% if (errors && errors.length) { %>
+  <div class="alert alert-danger"><ul class="mb-0"><% errors.forEach((e) => { %><li><%= e %></li><% }) %></ul></div>
+<% } %>

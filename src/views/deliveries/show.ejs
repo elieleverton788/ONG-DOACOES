@@ -1,0 +1,33 @@
+<%- include('../partials/header') %>
+<% const s = h.deliveryStatus[delivery.status]; const canManage = can('deliveries.manage'); %>
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Entrega #<%= delivery.id %> <span class="badge bg-<%= s.cls %> fs-6"><%= s.label %></span></h1>
+  <a class="btn btn-outline-secondary" href="/entregas">Voltar</a>
+</div>
+<div class="card shadow-sm mb-3"><div class="card-body"><dl class="row mb-0">
+  <dt class="col-sm-3">Família</dt><dd class="col-sm-9"><%= delivery.family.responsible_name %> <small class="text-muted"><%= delivery.family.neighborhood || '' %></small></dd>
+  <dt class="col-sm-3">Data prevista</dt><dd class="col-sm-9"><%= h.fmtDate(delivery.scheduled_at) %></dd>
+  <dt class="col-sm-3">Entregue em</dt><dd class="col-sm-9"><%= h.fmtDateTime(delivery.delivered_at) %></dd>
+  <dt class="col-sm-3">Registrada por</dt><dd class="col-sm-9"><%= delivery.responsible ? delivery.responsible.name : '—' %></dd>
+  <dt class="col-sm-3">Observações</dt><dd class="col-sm-9"><%= delivery.notes || '—' %></dd>
+</dl></div></div>
+<div class="card shadow-sm mb-3"><table class="table mb-0">
+  <thead class="table-light"><tr><th>Produto</th><th class="text-end">Quantidade</th></tr></thead>
+  <tbody><% delivery.items.forEach((i) => { %><tr><td><%= i.product.name %></td><td class="text-end"><%= i.quantity %> <%= i.product.unit %></td></tr><% }) %></tbody>
+</table></div>
+<% if (canManage) { %>
+<div class="d-flex gap-2">
+  <% if (delivery.status === 'separada') { %>
+    <form method="post" action="/entregas/<%= delivery.id %>/status" data-confirm="Confirmar que a entrega foi realizada?">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="status" value="entregue">
+      <button class="btn btn-success">Marcar como entregue</button></form>
+    <form method="post" action="/entregas/<%= delivery.id %>/status" data-confirm="Cancelar a entrega? Os itens voltarão ao estoque.">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="status" value="cancelada">
+      <button class="btn btn-outline-danger">Cancelar entrega</button></form>
+  <% } else if (delivery.status === 'cancelada') { %>
+    <form method="post" action="/entregas/<%= delivery.id %>/excluir" data-confirm="Excluir esta entrega cancelada?">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-outline-danger">Excluir registro</button></form>
+  <% } %>
+</div>
+<% } %>
+<%- include('../partials/footer') %>

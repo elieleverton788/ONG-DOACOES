@@ -1,0 +1,59 @@
+<%- include('../partials/header') %>
+<h1 class="h3 mb-3"><%= isNew ? 'Novo(a)' : 'Editar' %> <%= cfg.singular.toLowerCase() %></h1>
+<div class="card shadow-sm"><div class="card-body">
+<form method="post" action="/<%= cfg.path %><%= isNew ? '' : '/' + item.id %>">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <div class="row g-3">
+  <% cfg.fields.forEach((f) => {
+       const v = item[f.name];
+       const wide = ['textarea', 'multiref'].includes(f.type);
+       const req = f.required && !(f.type === 'password' && !isNew);
+  %>
+    <div class="<%= wide ? 'col-12' : 'col-md-6' %>">
+      <% if (f.type === 'checkbox') { %>
+        <div class="form-check mt-4">
+          <input class="form-check-input" type="checkbox" id="f_<%= f.name %>" name="<%= f.name %>" <%= v ? 'checked' : '' %>>
+          <label class="form-check-label" for="f_<%= f.name %>"><%= f.label %></label>
+        </div>
+      <% } else { %>
+        <label class="form-label" for="f_<%= f.name %>"><%= f.label %><%= req ? ' *' : '' %></label>
+        <% if (f.type === 'textarea') { %>
+          <textarea class="form-control" rows="3" id="f_<%= f.name %>" name="<%= f.name %>"><%= v ?? '' %></textarea>
+        <% } else if (f.type === 'select') { %>
+          <select class="form-select" id="f_<%= f.name %>" name="<%= f.name %>" <%= req ? 'required' : '' %>>
+            <% if (!f.required) { %><option value="">—</option><% } %>
+            <% f.options.forEach((o) => { %><option value="<%= o.value %>" <%= v === o.value ? 'selected' : '' %>><%= o.label %></option><% }) %>
+          </select>
+        <% } else if (f.type === 'ref') { %>
+          <select class="form-select" id="f_<%= f.name %>" name="<%= f.name %>" <%= req ? 'required' : '' %>>
+            <option value="">Selecione...</option>
+            <% options[f.name].forEach((o) => { %><option value="<%= o.id %>" <%= Number(v) === o.id ? 'selected' : '' %>><%= o[f.display] %></option><% }) %>
+          </select>
+        <% } else if (f.type === 'multiref') { %>
+          <div class="row row-cols-1 row-cols-md-2 g-1">
+          <% options[f.name].forEach((o) => { %>
+            <div class="col"><div class="form-check">
+              <input class="form-check-input" type="checkbox" id="m_<%= f.name %>_<%= o.id %>" name="<%= f.name %>" value="<%= o.id %>"
+                <%= (item[f.as] || []).some((x) => x.id === o.id) ? 'checked' : '' %>>
+              <label class="form-check-label" for="m_<%= f.name %>_<%= o.id %>"><%= o[f.display] %> <small class="text-muted">(<%= o.code %>)</small></label>
+            </div></div>
+          <% }) %>
+          </div>
+        <% } else { %>
+          <input class="form-control" id="f_<%= f.name %>" name="<%= f.name %>"
+            type="<%= f.type === 'text' ? 'text' : f.type %>" <%= req ? 'required' : '' %>
+            <%= f.type === 'number' && f.min !== undefined ? 'min=' + f.min : '' %>
+            <%= f.type === 'password' ? 'autocomplete=new-password' : '' %>
+            value="<%= f.type === 'password' ? '' : (v ?? '') %>">
+        <% } %>
+        <% if (f.help) { %><div class="form-text"><%= f.help %></div><% } %>
+      <% } %>
+    </div>
+  <% }) %>
+  </div>
+  <div class="mt-4 d-flex gap-2">
+    <button class="btn btn-primary">Salvar</button>
+    <a class="btn btn-outline-secondary" href="/<%= cfg.path %><%= isNew ? '' : '/' + item.id %>">Cancelar</a>
+  </div>
+</form></div></div>
+<%- include('../partials/footer') %>

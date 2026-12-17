@@ -1,0 +1,25 @@
+<%- include('../partials/header') %>
+<h1 class="h3 mb-3">Nova entrega</h1>
+<div class="card shadow-sm"><div class="card-body">
+<form method="post" action="/entregas">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <div class="row g-3 mb-3">
+    <div class="col-md-6"><label class="form-label">Família *</label>
+      <select name="family_id" class="form-select" required>
+        <option value="">Selecione...</option>
+        <% families.forEach((f) => { %><option value="<%= f.id %>" <%= String(values.family_id) === String(f.id) ? 'selected' : '' %>><%= f.responsible_name %><%= f.neighborhood ? ' — ' + f.neighborhood : '' %></option><% }) %>
+      </select></div>
+    <div class="col-md-6"><label class="form-label">Data prevista *</label>
+      <input type="date" name="scheduled_at" class="form-control" value="<%= values.scheduled_at || '' %>" required></div>
+    <div class="col-12"><label class="form-label">Observações</label>
+      <textarea name="notes" class="form-control" rows="2"><%= values.notes || '' %></textarea></div>
+  </div>
+  <h2 class="h5">Itens a separar</h2>
+  <p class="text-muted small">Ao salvar, os itens são separados e baixados do estoque. Se a entrega for cancelada, eles voltam ao estoque.</p>
+  <%- include('../partials/items', { products, rows, showStock: true }) %>
+  <div class="mt-4 d-flex gap-2">
+    <button class="btn btn-primary">Separar itens e registrar</button>
+    <a class="btn btn-outline-secondary" href="/entregas">Cancelar</a>
+  </div>
+</form></div></div>
+<%- include('../partials/footer') %>
